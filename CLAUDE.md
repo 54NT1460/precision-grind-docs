@@ -108,3 +108,22 @@ after the migration backfill), which re-creates the header row correctly.
   needed here for anything in this doc — it's sheet-agnostic already
 - `data_materials_combined.json` — reference data (HD store 6407 Mayagüez
   + HQJ Plumbing), not loaded automatically, used for manual catalog import
+
+## Sync v2 (2026-12) — reemplaza la sync vieja cuando está activa
+
+`js/sync.js` + `sync_backend.gs` (Apps Script en pgrindplumbing@gmail.com).
+Sincroniza REGISTRO POR REGISTRO: clients, recentDocs, docDetails, materials,
+laborRates, markup y counters. Gana el `updatedAt` más reciente de cada
+registro; el servidor usa LockService; nunca se borra/reescribe la hoja
+completa desde un equipo; el contador solo avanza (`pgCounters`).
+Esto corrige las causas de la corrupción vieja (reemplazo de listas
+completas + clear/append sin lock), por eso materiales y labor SÍ se
+sincronizan con v2. Con v2 activa, `gasRequest` (sync vieja) queda apagado.
+Configuración por equipo: URL + token (localStorage `pg_sync2`), nunca en el repo.
+Pruebas: `node tests/sync.test.js`.
+
+## Integración (js/integracion.js)
+Orden de Trabajo desde el CRM (`#ot=` base64url), Editar con revisiones
+(mismo número + Rev. N, versiones previas en docDetails[id].revisions),
+Orden → Factura, Respaldo export/import, datos bancarios por equipo
+(localStorage `pg_bank`, nunca en el repo).
