@@ -1311,10 +1311,10 @@ async function generatePDF(type) {
 // ── PDF HELPERS ───────────────────────────────────────────────
 function pdfHeader(doc, title) {
   // Dark header bar
-  doc.setFillColor(44, 62, 80);
+  doc.setFillColor(11, 37, 69);
   doc.rect(0, 0, 216, 22, 'F');
   // Accent line
-  doc.setFillColor(192, 57, 43);
+  doc.setFillColor(196, 106, 43);
   doc.rect(0, 22, 216, 2, 'F');
   // Company name
   doc.setTextColor(255, 255, 255);
@@ -1333,7 +1333,7 @@ function pdfHeader(doc, title) {
 }
 
 function pdfSectionBar(doc, text, y) {
-  doc.setFillColor(44, 62, 80);
+  doc.setFillColor(11, 37, 69);
   doc.rect(14, y, 188, 6, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -1372,7 +1372,7 @@ async function buildCotizacionPDF(doc) {
   doc.text('# ' + num, 178.5, 33, { align: 'center' });
   doc.setTextColor(0,0,0);
 
-  let y = 30;
+  let y = 39;
 
   // Client block
   pdfSectionBar(doc, 'DATOS DEL CLIENTE', y);
@@ -1397,7 +1397,7 @@ async function buildCotizacionPDF(doc) {
   y += 11;
 
   // Dates/Budget bar
-  doc.setFillColor(44, 62, 80);
+  doc.setFillColor(11, 37, 69);
   doc.rect(14, y, 60, 14, 'F');
   doc.rect(75, y, 60, 14, 'F');
   doc.rect(136, y, 66, 14, 'F');
@@ -1536,7 +1536,7 @@ async function buildFacturaPDF(doc) {
   if (document.getElementById('fac-paid').checked) {
     doc.saveGraphicsState();
     doc.setGState(new doc.GState({ opacity: 0.12 }));
-    doc.setTextColor(192, 57, 43);
+    doc.setTextColor(196, 106, 43);
     doc.setFont('helvetica','bold');
     doc.setFontSize(80);
     doc.text('PAID', 108, 160, { align: 'center', angle: 35 });
@@ -1549,13 +1549,13 @@ async function buildFacturaPDF(doc) {
   // Invoice number & date
   doc.setFont('helvetica','bold');
   doc.setFontSize(9);
-  doc.setTextColor(192, 57, 43);
+  doc.setTextColor(196, 106, 43);
   doc.text('# Factura:', 14, y + 4);
   doc.setTextColor(0,0,0);
   doc.setFont('helvetica','normal');
   doc.text(num, 38, y + 4);
   doc.setFont('helvetica','bold');
-  doc.setTextColor(192, 57, 43);
+  doc.setTextColor(196, 106, 43);
   doc.text('Fecha:', 14, y + 10);
   doc.setTextColor(0,0,0);
   doc.setFont('helvetica','normal');
@@ -1583,7 +1583,7 @@ async function buildFacturaPDF(doc) {
   y += 6;
 
   // Table header
-  doc.setFillColor(44, 62, 80);
+  doc.setFillColor(11, 37, 69);
   doc.rect(14, y, 188, 7, 'F');
   doc.setTextColor(255,255,255);
   doc.setFont('helvetica','bold');
@@ -1633,7 +1633,7 @@ async function buildFacturaPDF(doc) {
   });
 
   // Total box
-  doc.setFillColor(44,62,80);
+  doc.setFillColor(11, 37, 69);
   doc.rect(130, y, 72, 10, 'F');
   doc.setTextColor(255,255,255);
   doc.setFont('helvetica','bold');
@@ -1650,7 +1650,7 @@ async function buildFacturaPDF(doc) {
   const pay = document.getElementById('fac-payment').value;
   doc.setFont('helvetica','bold');
   doc.setFontSize(8);
-  doc.setTextColor(192,57,43);
+  doc.setTextColor(196, 106, 43);
   doc.text('Método de Pago:', 14, y);
   doc.setFont('helvetica','normal');
   doc.setTextColor(0,0,0);
@@ -1658,7 +1658,7 @@ async function buildFacturaPDF(doc) {
 
   if (cProj) {
     doc.setFont('helvetica','bold');
-    doc.setTextColor(192,57,43);
+    doc.setTextColor(196, 106, 43);
     doc.text('Proyecto:', 80, y);
     doc.setFont('helvetica','normal');
     doc.setTextColor(0,0,0);
@@ -1684,21 +1684,7 @@ async function buildFacturaPDF(doc) {
 async function buildGarantiaPDF(doc) {
   const num = docNumString() + 'C';
 
-  // Header
-  doc.setFillColor(31, 97, 141);
-  doc.rect(0, 0, 216, 20, 'F');
-  doc.setFillColor(192, 57, 43);
-  doc.rect(0, 20, 216, 2, 'F');
-  doc.setTextColor(255,255,255);
-  doc.setFont('helvetica','bold');
-  doc.setFontSize(16);
-  doc.text('🔧  CERTIFICADO DE GARANTÍA', 14, 14);
-  doc.setFont('helvetica','normal');
-  doc.setFontSize(9);
-  doc.text('Servicios Profesionales', 14, 19);
-  doc.setFontSize(13);
-  doc.text('PRECISION GRIND', 200, 14, {align:'right'});
-  doc.setTextColor(0,0,0);
+  pdfHeader(doc, 'CERTIFICADO DE GARANTÍA');
 
   let y = 28;
 
@@ -1846,7 +1832,7 @@ async function buildGarantiaPDF(doc) {
   y += 3;
   doc.setFont('helvetica','bold');
   doc.setFontSize(9);
-  doc.setTextColor(192,57,43);
+  doc.setTextColor(196, 106, 43);
   doc.text('Esta garantía NO CUBRE:', 14, y);
   doc.setTextColor(0,0,0);
   y += 5;
@@ -2124,7 +2110,7 @@ function buildLabelPage(doc, m) {
   // Price
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.setTextColor(192, 57, 43);
+  doc.setTextColor(196, 106, 43);
   doc.text('$' + m.finalPrice.toFixed(2), 0.15, 1.15);
   doc.setTextColor(0, 0, 0);
 

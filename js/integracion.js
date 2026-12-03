@@ -451,3 +451,38 @@ document.addEventListener('DOMContentLoaded', () => {
   pgImportOTFromHash();
 });
 window.addEventListener('hashchange', pgImportOTFromHash);
+
+// ── Logo de marca en los PDF (img/logo-horizontal.png) ─────────
+let PG_LOGO = null;
+(function () {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+  fetch('img/logo-horizontal.png').then(r => r.ok ? r.blob() : null).then(b => {
+    if (!b) return;
+    const fr = new FileReader();
+    fr.onload = () => { PG_LOGO = fr.result; };
+    fr.readAsDataURL(b);
+  }).catch(() => {});
+})();
+
+pdfHeader = function (doc, title) {
+  // Encabezado blanco con logo horizontal + línea cobre
+  if (PG_LOGO) {
+    doc.addImage(PG_LOGO, 'PNG', 10, 2.5, 60, 18, 'pglogo', 'FAST');
+  } else {
+    doc.setTextColor(11, 37, 69);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('PRECISION GRIND', 14, 13);
+  }
+  doc.setFillColor(196, 106, 43);
+  doc.rect(0, 22, 216, 2, 'F');
+  doc.setTextColor(11, 37, 69);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text(title, 202, 11, { align: 'right' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(110, 110, 110);
+  doc.text(`${CO.address}  ·  ${CO.phone}  ·  ${CO.email}`, 202, 17.5, { align: 'right' });
+  doc.setTextColor(0, 0, 0);
+};
