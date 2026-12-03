@@ -127,3 +127,7 @@ Orden de Trabajo desde el CRM (`#ot=` base64url), Editar con revisiones
 (mismo número + Rev. N, versiones previas en docDetails[id].revisions),
 Orden → Factura, Respaldo export/import, datos bancarios por equipo
 (localStorage `pg_bank`, nunca en el repo).
+
+## Marca y garantía (2026-12-02)
+- PDF: `pdfHeader` reemplazado en js/integracion.js — logo `img/logo-horizontal.png` (embebido con compresión 'FAST'), colores navy #0B2545 / cobre #C46A2B.
+- Destapes NUNCA llevan garantía: si la factura menciona "destape" (líneas, proyecto, notas, tipo de instalación), la casilla "Incluir certificado de garantía" se desmarca sola y `generatePDF('factura')` sale sin el certificado. Se puede marcar a mano para trabajos mixtos.

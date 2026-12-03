@@ -486,3 +486,61 @@ pdfHeader = function (doc, title) {
   doc.text(`${CO.address}  ·  ${CO.phone}  ·  ${CO.email}`, 202, 17.5, { align: 'right' });
   doc.setTextColor(0, 0, 0);
 };
+
+// ── Destapes: nunca llevan garantía ─────────────────────────────
+// Si la factura menciona "destape" (líneas, proyecto, notas o tipo de
+// instalación), el certificado de garantía NO se genera. La casilla se
+// puede cambiar a mano (p. ej. trabajo mixto), y se vuelve automática al
+// limpiar o cargar otra factura.
+let _pgGuarManual = false;
+function _pgFacTexto() {
+  const v = id => (document.getElementById(id) || {}).value || '';
+  let items = [];
+  try { items = getItemsData('fac').map(i => i.desc || ''); } catch (e) {}
+  return [v('guar-tipo'), v('guar-desc'), v('fac-project'), v('fac-notes')].concat(items).join(' ');
+}
+function pgEsDestape() { return /destap/i.test(_pgFacTexto()); }
+function _pgGuarSync() {
+  const cb = document.getElementById('fac-guar-on');
+  if (!cb) return;
+  if (!_pgGuarManual) cb.checked = !pgEsDestape();
+  const nota = document.getElementById('fac-guar-nota');
+  if (nota) nota.textContent = cb.checked ? '' : (pgEsDestape() ? 'Destape: la factura sale sin certificado de garantía.' : 'La factura sale sin certificado de garantía.');
+  document.querySelectorAll('#view-factura .action-bar .btn-primary').forEach(b => {
+    const t = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (t) t.textContent = cb.checked ? ' Generar Factura + Garantía PDF' : ' Generar Factura PDF';
+  });
+}
+function _pgInjectGuarToggle() {
+  const tipo = document.getElementById('guar-tipo');
+  if (!tipo || document.getElementById('fac-guar-on')) return;
+  const card = tipo.closest('.card');
+  const row = document.createElement('div');
+  row.style.marginBottom = '10px';
+  row.innerHTML = `<label class="checkbox-row"><input type="checkbox" id="fac-guar-on" checked> Incluir certificado de garantía</label>
+    <div id="fac-guar-nota" style="font-size:12px;color:var(--accent);margin-top:4px"></div>`;
+  card.querySelector('.card-title').insertAdjacentElement('afterend', row);
+  document.getElementById('fac-guar-on').addEventListener('change', () => { _pgGuarManual = true; _pgGuarSync(); });
+  const view = document.getElementById('view-factura');
+  ['input', 'change'].forEach(ev => view.addEventListener(ev, e => { if (e.target.id !== 'fac-guar-on') _pgGuarSync(); }));
+  new MutationObserver(() => _pgGuarSync()).observe(document.getElementById('fac-items'), { childList: true, subtree: true });
+  _pgGuarSync();
+}
+const _pgClearForm = clearForm;
+clearForm = function (prefix) { const r = _pgClearForm.apply(this, arguments); if (prefix === 'fac') { _pgGuarManual = false; _pgGuarSync(); } return r; };
+const _pgLoadIntoFormOrig = _pgLoadIntoForm;
+_pgLoadIntoForm = function (doc, detail) { _pgGuarManual = false; const r = _pgLoadIntoFormOrig(doc, detail); _pgGuarSync(); return r; };
+
+const _pgGeneratePDF = generatePDF;
+generatePDF = async function (type) {
+  const cb = document.getElementById('fac-guar-on');
+  if (type !== 'factura' || !cb || cb.checked) return _pgGeneratePDF(type);
+  showToast('Generando PDF…');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  await buildFacturaPDF(doc);
+  const filename = `PG_factura_${docNumString()}.pdf`;
+  doc.save(filename);
+  showToast(`PDF generado (sin garantía): ${filename} ✓`);
+};
+document.addEventListener('DOMContentLoaded', _pgInjectGuarToggle);
